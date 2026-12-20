@@ -10,7 +10,7 @@ Pod-level multi-container semantics.
 - Node API: the optional query parameter `container` on `exec`, `terminal`, and the file calls; default the main container (the Pod's `kubectl.kubernetes.io/default-container`, else its first regular container). Ports, the port proxy and sockets are per Pod and take none. A new problem, `container-not-found` (404).
 - `suspend-memory` and `snapshot` cover all of a sandbox's containers together. `template-restore` is keyed by all the container images.
 - `plugins`: an entry of `sandbox.garam.sh/plugins` may name a `container`; default the main container.
-- Conformance: BASE-8 and MULTI-1 to MULTI-10.
+- Conformance: BASE-8 and MULTI-1 to MULTI-11.
 
 mvmd implements it in mvmd#1293.
 

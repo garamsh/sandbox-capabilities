@@ -111,7 +111,7 @@ Every error is an RFC 9457 problem, `Content-Type: application/problem+json`:
 
 A Sandbox's Pod has one regular container, or several when [`multi-container`](capabilities.md#multi-container) is announced. The calls `exec`, `terminal`, the file calls take an optional query parameter `container`: the name of a regular container or sidecar of the Pod.
 
-- Without it the call acts on the **main container**: the container named by the Pod's annotation `kubectl.kubernetes.io/default-container`, or the Pod's first regular container when it is not set.
+- Without it the call acts on the **main container**: the container named by the Pod's annotation `kubectl.kubernetes.io/default-container`, or the Pod's first regular container when it is not set or names no regular container or sidecar of the Pod, as kubectl does.
 - A name that is none of the Pod's regular containers or sidecars is `container-not-found` (404). So is the name of an init container that is not a sidecar. It is checked after the action is authorized and the Sandbox is found.
 - A container that is not running (not started yet, or ended) is `sandbox-not-running` (409) for `exec`, `terminal` and the file calls.
 - `exec`, `terminal` and the file calls run in the named container's root filesystem and with its environment, working directory and user as the defaults. Containers of one sandbox may not share a filesystem; a file written in one is seen in another only where they share a volume.

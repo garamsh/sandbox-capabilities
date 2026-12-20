@@ -116,3 +116,4 @@ An implementation conforms to spec version X when it passes every statement for 
 - **MULTI-8.** With `plugins` also announced, an entry with `container: <second>` applies in the second container and not in the main one; an entry naming a container the Pod does not hold sets `sandbox.garam.sh/Plugins` `False` with `PluginsInvalid`.
 - **MULTI-9.** A `container` that names an init container that is not a sidecar is `404` `container-not-found`.
 - **MULTI-10.** With the Pod annotation `kubectl.kubernetes.io/default-container` naming the second container, calls without `container` act on the second container; without the annotation, on the first regular container.
+- **MULTI-11.** With `kubectl.kubernetes.io/default-container` naming a container the Pod does not hold, calls without `container` act on the first regular container, not `404`.
