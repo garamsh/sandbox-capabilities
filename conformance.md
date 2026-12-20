@@ -107,7 +107,7 @@ An implementation conforms to spec version X when it passes every statement for 
 ## multi-container (MULTI)
 
 - **MULTI-1.** A Pod with two regular containers is admitted and runs as one sandbox; node API calls without `container` act on the first one.
-- **MULTI-2.** `POST exec` with `container=<second>` runs in the second container (the second container's image files are seen); a name the Pod does not hold is `404` `container-not-found`, also for the file calls, `terminal` and the port list, expose and close.
+- **MULTI-2.** `POST exec` with `container=<second>` runs in the second container (the second container's image files are seen); a name the Pod does not hold is `404` `container-not-found`, also for the file calls and `terminal`.
 - **MULTI-3.** Init containers run in order, each to success, and no regular container starts before the last one has ended; a failing init container keeps the regular containers from starting.
 - **MULTI-4.** A sidecar (an init container with `restartPolicy: Always`) is running when the regular containers start, and keeps running beside them.
 - **MULTI-5.** `PUT file` then `GET file` with `container=<second>` returns the same bytes, and the same path without `container` is the main container's file, not the second's.
@@ -115,3 +115,4 @@ An implementation conforms to spec version X when it passes every statement for 
 - **MULTI-7.** With `template-restore` also announced, a Sandbox whose template Pod's images differ in any one container from the template's snapshot boots instead of restoring.
 - **MULTI-8.** With `plugins` also announced, an entry with `container: <second>` applies in the second container and not in the main one; an entry naming a container the Pod does not hold sets `sandbox.garam.sh/Plugins` `False` with `PluginsInvalid`.
 - **MULTI-9.** A `container` that names an init container that is not a sidecar is `404` `container-not-found`.
+- **MULTI-10.** With the Pod annotation `kubectl.kubernetes.io/default-container` naming the second container, calls without `container` act on the second container; without the annotation, on the first regular container.

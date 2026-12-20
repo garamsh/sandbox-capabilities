@@ -224,7 +224,6 @@ paths:
     parameters:
       - $ref: "#/components/parameters/namespace"
       - $ref: "#/components/parameters/name"
-      - $ref: "#/components/parameters/container"
     get:
       tags: [ports]
       operationId: listPorts
@@ -242,7 +241,6 @@ paths:
     parameters:
       - $ref: "#/components/parameters/namespace"
       - $ref: "#/components/parameters/name"
-      - $ref: "#/components/parameters/container"
       - $ref: "#/components/parameters/port"
     put:
       tags: [ports]
@@ -383,8 +381,9 @@ components:
       in: query
       required: false
       description: >-
-        The name of a regular container or sidecar of the sandbox's Pod. Default: the Pod's
-        first regular container, the main container. An unknown name is container-not-found.
+        The name of a regular container or sidecar of the sandbox's Pod. Default: the main container,
+        the one named by the Pod's annotation kubectl.kubernetes.io/default-container, else the Pod's
+        first regular container. An unknown name is container-not-found.
       schema:
         type: string
         pattern: "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$"

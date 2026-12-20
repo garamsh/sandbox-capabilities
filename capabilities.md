@@ -60,7 +60,7 @@ An implementation MAY refuse a Pod, at its admission or when its sandbox is crea
 
 For other Pod volumes an implementation MUST either refuse the Pod or ignore the volume, and MUST say in its documentation which it does for each volume type. A caller MUST NOT rely on a Pod volume being mounted in v1.
 
-Known implementations: mvmd refuses secret references, `hostPath` volumes and probes, and ignores every other volume (PVC, `emptyDir`, `configMap`, projected, CSI). mvmd does not size the root disk this way yet; it is planned in mvmd#1289 and lands in the next dev release. mvmd refuses a second container when the sandbox is created, not yet at admission, and does not announce `multi-container/v1` (see [multi-container](#multi-container)). mvmd refuses a Sandbox create with HTTP 429 when the cluster's Sandbox limit is reached.
+Known implementations: mvmd refuses secret references, `hostPath` volumes and probes, and ignores every other volume (PVC, `emptyDir`, `configMap`, projected, CSI). mvmd does not size the root disk this way yet; it is planned in mvmd#1289 and lands in the next dev release. mvmd refuses a second container when the sandbox is created, not yet at admission, and implements [multi-container](#multi-container) in mvmd#1293. mvmd refuses a Sandbox create with HTTP 429 when the cluster's Sandbox limit is reached.
 
 ## v1 capabilities
 
@@ -191,14 +191,14 @@ Each section says what v1 guarantees, what it enables, and what happens when it 
 
 ### multi-container
 
-**Guarantees.** A Pod of the class may have several regular containers, init containers and sidecars, and is still one sandbox (one VM, for a VM runner). The Kubernetes meaning applies: init containers run one at a time, in order, each to success, before the regular containers start; a sidecar is an init container with `restartPolicy: Always`, which starts in its order and keeps running beside the regular containers; the regular containers start together. The Pod's containers share the sandbox's network, and share a volume only where the Pod says so. The **main container** is the Pod's first regular container.
+**Guarantees.** A Pod of the class may have several regular containers, init containers and sidecars, and is still one sandbox (one VM, for a VM runner). The Kubernetes meaning applies: init containers run one at a time, in order, each to success, before the regular containers start; a sidecar is an init container with `restartPolicy: Always`, which starts in its order and keeps running beside the regular containers; the regular containers start together. The Pod's containers share the sandbox's network, and share a volume only where the Pod says so. The **main container** is the container named by the Pod's annotation `kubectl.kubernetes.io/default-container`, or the Pod's first regular container when it is not set.
 
 **Enables.**
-- The optional `container` query of the node API calls `exec`, `terminal`, the file calls and the port list, expose and close, and the problem `container-not-found` ([node-api.md](node-api.md#containers)).
-- The optional `container` field of an entry of `sandbox.garam.sh/plugins`.
+- The optional `container` query of the node API calls `exec`, `terminal`, and the file calls, and the problem `container-not-found` ([node-api.md](node-api.md#containers)).
+- The optional `container` field of an entry of `sandbox.garam.sh/plugins`, which names the container that gets the plugin (default: the main container).
 - `pods/exec` with a container name, as Kubernetes has it.
 - With `suspend-memory`, `snapshot` and `template-restore`: all of the sandbox's containers are kept, snapshotted and restored together, and a template snapshot is keyed by all the container images.
 
 **Without it.** The implementation refuses at admission a Pod with more than one regular container or with any init container (a sidecar included). A caller does not create one, and the Pod's only container is the main container.
 
-**Known implementations.** mvmd does not announce `multi-container/v1` yet; see mvmd#1293.
+**Known implementations.** mvmd implements it in mvmd#1293.

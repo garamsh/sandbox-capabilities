@@ -30,9 +30,9 @@ Every call is on one Sandbox, under the workspace prefix:
 | DELETE | `file?path=[&container=]` | file remove | `sandbox.file.write` |
 | GET | `files?path=[&container=]` | file list | `sandbox.file.read` |
 | GET | `files/search?path=&pattern=[&container=]` | file search | `sandbox.file.read` |
-| GET | `ports[?container=]` | port list | `sandbox.port.list` |
-| PUT | `ports/{port}[?container=]` | port expose | `sandbox.port.expose` |
-| DELETE | `ports/{port}[?container=]` | port close | `sandbox.port.close` |
+| GET | `ports` | port list | `sandbox.port.list` |
+| PUT | `ports/{port}` | port expose | `sandbox.port.expose` |
+| DELETE | `ports/{port}` | port close | `sandbox.port.close` |
 | any | `ports/{port}/proxy/{path...}` | port proxy, HTTP and WebSocket | `sandbox.port.proxy` |
 
 A method or path not in this table is answered `invalid-request` (400). `container` is described under [Containers](#containers).
@@ -109,13 +109,13 @@ Every error is an RFC 9457 problem, `Content-Type: application/problem+json`:
 
 ## Containers
 
-A Sandbox's Pod has one regular container, or several when [`multi-container`](capabilities.md#multi-container) is announced. The calls `exec`, `terminal`, the file calls and the port list, expose and close take an optional query parameter `container`: the name of a regular container or sidecar of the Pod.
+A Sandbox's Pod has one regular container, or several when [`multi-container`](capabilities.md#multi-container) is announced. The calls `exec`, `terminal`, the file calls take an optional query parameter `container`: the name of a regular container or sidecar of the Pod.
 
-- Without it the call acts on the Pod's first regular container, the **main container**.
+- Without it the call acts on the **main container**: the container named by the Pod's annotation `kubectl.kubernetes.io/default-container`, or the Pod's first regular container when it is not set.
 - A name that is none of the Pod's regular containers or sidecars is `container-not-found` (404). So is the name of an init container that is not a sidecar. It is checked after the action is authorized and the Sandbox is found.
 - A container that is not running (not started yet, or ended) is `sandbox-not-running` (409) for `exec`, `terminal` and the file calls.
 - `exec`, `terminal` and the file calls run in the named container's root filesystem and with its environment, working directory and user as the defaults. Containers of one sandbox may not share a filesystem; a file written in one is seen in another only where they share a volume.
-- The containers of a Pod share one network. A port is the sandbox's, not a container's, so for the port calls `container` is only checked. The port proxy takes no `container`, since it passes the query on to the guest.
+- The containers of a Pod share one network namespace, so ports, the port proxy and the sockets are per Pod: the port calls and the port proxy take no `container`.
 - The Pod's Secret check (`secret-reference`) covers every container of the Pod.
 - A Pod with one container has only the main container, so a caller that never sends `container` is unchanged.
 
