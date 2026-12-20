@@ -429,6 +429,7 @@ components:
             - tag:sandbox.garam.sh,2026:node-api/runtime-failed
             - tag:sandbox.garam.sh,2026:node-api/file-not-found
             - tag:sandbox.garam.sh,2026:node-api/file-too-large
+            - tag:sandbox.garam.sh,2026:node-api/file-conflict
             - tag:sandbox.garam.sh,2026:node-api/file-not-removable
             - tag:sandbox.garam.sh,2026:node-api/secret-reference
             - tag:sandbox.garam.sh,2026:node-api/pod-policy-unavailable

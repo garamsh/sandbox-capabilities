@@ -84,11 +84,12 @@ Every error is an RFC 9457 problem, `Content-Type: application/problem+json`:
 | `authorization-unavailable` | 503, `Retry-After: 1` | no decision could be had |
 | `invalid-request` | 400 | a path, query or body that breaks the call's rules |
 | `sandbox-not-found` | 404 | the node runs no sandbox for the Sandbox |
-| `sandbox-not-running` | 409 | the sandbox is in a state the call does not act on, such as stopped; also a file patch whose file is at neither digest |
+| `sandbox-not-running` | 409 | the sandbox is in a state the call does not act on, such as stopped |
 | `runtime-unavailable` | 503, `Retry-After: 1` | the node's runtime did not answer |
 | `runtime-failed` | 502 | the node's runtime refused or failed the call |
 | `file-not-found` | 404 | the guest path names nothing |
 | `file-too-large` | 413 | a file write's body is over 1 GiB |
+| `file-conflict` | 409 | a file patch whose file is at neither digest, or whose patch does not apply or gives another digest |
 | `file-not-removable` | 409 | a removal names a directory that is not empty, or the guest cannot remove |
 | `secret-reference` | 403 | the Sandbox's Pod refers to a Secret, so no exec, file call or terminal runs in it |
 | `pod-policy-unavailable` | 503, `Retry-After: 1` | the Pod could not be read to check it for Secret references |
@@ -169,7 +170,7 @@ Answer lines: `{"data": "<base64>"}` (output), and last `{"exit": {...}}` as exe
 {"baseDigest": "sha256:<64 hex>", "expectedDigest": "sha256:<64 hex>", "patch": "<base64 unified diff>", "owner": {"uid": 1000, "gid": 1000}}
 ```
 
-`204`. The patch applies to the file at `baseDigest` and must leave it at `expectedDigest`. A file already at `expectedDigest` is left as it is and the call succeeds. A file at neither digest, or a patch that does not apply or gives another digest, changes nothing and is `sandbox-not-running` (409). `owner` is optional. Unknown fields are `invalid-request`.
+`204`. The patch applies to the file at `baseDigest` and must leave it at `expectedDigest`. A file already at `expectedDigest` is left as it is and the call succeeds. A file at neither digest, or a patch that does not apply or gives another digest, changes nothing and is `file-conflict` (409). `owner` is optional. Unknown fields are `invalid-request`.
 
 ### file remove
 
@@ -223,4 +224,4 @@ Within node API v1 an implementation may add an optional field, a call, a proble
 
 ## Known implementations
 
-mvmd's node agent serves all of v1 on port 7443 by default. Its default ServiceAccount audience is `mvmd-node-api` and its realm `mvm-node`; the audience is a setting, so an operator conforms by setting it to `sandbox-node-api`. Its problem types today are `tag:mvmd.garam.sh,2026:node-api/<name>`.
+mvmd's node agent serves all of v1 on port 7443 by default. Its default ServiceAccount audience is `mvmd-node-api` and its realm `mvm-node`; the audience is a setting, so an operator conforms by setting it to `sandbox-node-api`. Its problem types today are `tag:mvmd.garam.sh,2026:node-api/<name>`, and it answers a patch conflict as `sandbox-not-running`; both change to this spec's names in mvmd's dev.11 rename.

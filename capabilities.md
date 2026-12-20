@@ -21,8 +21,8 @@ Rules:
 - The value is a comma-separated list of entries `<name>/v<N>`. Space around an entry is ignored.
 - `<name>` is lower-case kebab-case: `^[a-z][a-z0-9]*(-[a-z0-9]+)*$`. `<N>` is a whole number from 1, without a leading zero.
 - A caller ignores an entry that does not match this form, and a name it does not know.
-- If the same name appears twice, the higher version counts.
-- A caller that knows a name but not the announced version treats the capability as not announced. A new version is an incompatible change, so a caller of `v1` cannot use `v2`.
+- The list may name several versions of the same name, such as `plugins/v1,plugins/v2`, when the implementation serves each of them. The caller uses the highest version among those it knows.
+- A caller that knows a name but none of its announced versions treats the capability as not announced. A new version is an incompatible change, so a caller of `v1` cannot use `v2`.
 - No annotation, or an empty one, means only the [basic functions](#basic-functions).
 - An implementation announces a capability only when every node that runs the class serves it.
 - A caller needs only `get`, `list` and `watch` on `runtimeclasses` in `node.k8s.io` to read the announcement.
@@ -45,8 +45,10 @@ Every Sandbox RuntimeClass serves these, with or without an announcement. They u
 - **Delete.** Deleting the Sandbox ends its Pod and deletes the sandbox and its disk.
 - **Stop and start.** `spec.operatingMode: Suspended` ends the Pod; `Running` starts a new one. Whether the disk or memory survives a stop is not guaranteed here. [`suspend-memory`](#suspend-memory) guarantees it.
 - **Exec.** `pods/exec` (CRI exec) runs a command in the sandbox.
-- **Egress.** Standard `NetworkPolicy` applies to the Pod's traffic.
 - **Root disk size.** The sandbox's root disk is the size of the container's `resources.limits.ephemeral-storage`. Without that limit it is the implementation's default.
+- **Capacity.** An implementation MAY refuse a Sandbox create at admission when its capacity is full. The caller treats that refusal as retry-later.
+
+Egress control is not a basic function. Without the [`egress`](#egress) capability, whether and how the sandbox's outbound traffic is controlled depends on the implementation.
 
 ### What an implementation may refuse
 
@@ -59,7 +61,7 @@ An implementation MAY refuse, at the Pod's admission, a Pod that:
 
 For other Pod volumes an implementation MUST either refuse the Pod or ignore the volume, and MUST say in its documentation which it does for each volume type. A caller MUST NOT rely on a Pod volume being mounted in v1.
 
-Known implementations: mvmd refuses secret references, `hostPath` volumes, probes and a second container, and ignores every other volume (PVC, `emptyDir`, `configMap`, projected, CSI). mvmd does not yet size the root disk from `ephemeral-storage`; that work is planned. Whether mvmd applies `NetworkPolicy` to a VM's traffic is not confirmed.
+Known implementations: mvmd refuses secret references, `hostPath` volumes, probes and a second container, and ignores every other volume (PVC, `emptyDir`, `configMap`, projected, CSI). mvmd sizes the root disk by this rule from v0.1.0-dev.10. mvmd refuses a Sandbox create with HTTP 429 when the cluster's Sandbox limit is reached.
 
 ## v1 capabilities
 
@@ -109,7 +111,7 @@ Each section says what v1 guarantees, what it enables, and what happens when it 
 **Guarantees.** A caller can take a named snapshot of a running Sandbox (memory and disk), list and delete it, and create a new Sandbox from it.
 
 **Enables.**
-- CRD `SandboxSnapshot` (`sandbox.garam.sh/v1alpha1`, namespaced). `spec.sandboxName` names a Sandbox of the same namespace and does not change. The implementation writes the status, with condition `Ready` and reasons `Taken`, `SnapshotFailed`, `DeviceAttached` or `VMNotRunning`. A failed snapshot is not tried again.
+- CRD `SandboxSnapshot` (`sandbox.garam.sh/v1alpha1`, namespaced). `spec.sandboxName` names a Sandbox of the same namespace and does not change. The implementation writes the status, with condition `Ready` and reasons `Taken`, `SnapshotFailed`, `DeviceAttached` or `VMNotRunning`. A failed snapshot is not tried again. The status's `node`, `handler`, `snapshotID` and digests are opaque to a caller.
 - Finalizer `sandbox.garam.sh/snapshot`, held until the stored snapshot is deleted.
 - Annotation `sandbox.garam.sh/from-snapshot` on a new Sandbox, naming a ready SandboxSnapshot of its namespace. It cannot change after create.
 
@@ -173,7 +175,7 @@ Each section says what v1 guarantees, what it enables, and what happens when it 
 - Sandbox annotation `sandbox.garam.sh/principal`, an opaque string the gateway passes on when it asks a caller's token broker for an app connection's token.
 - The placeholder `{sandbox-route:<name>}`, which the workload sends in place of a route's credential.
 
-**Without it.** Only `NetworkPolicy` (basic functions). The CRDs may not be installed and the annotations are ignored.
+**Without it.** Egress control depends on the implementation; the caller cannot rely on any. The CRDs may not be installed and the annotations are ignored.
 
 **Known implementations.** mvmd uses the sluice gateway. It passes TCP 80 and 443 and DNS through the gateway and drops other UDP, ICMP and IPv6. A Pod without a policy reaches no host. A model route's key is put in only at the gateway's LLM listener, whose address the operator configures. mvmd's placeholder today is `{mvmd-route:<name>}`.
 

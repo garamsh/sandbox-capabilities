@@ -9,6 +9,7 @@ An implementation conforms to spec version X when it passes every statement for 
 - **ANN-1.** Every capability in the RuntimeClass's `sandbox.garam.sh/capabilities` is one this spec defines, in the form `<name>/v<N>`.
 - **ANN-2.** Every statement below for each announced capability passes on every node that runs the class.
 - **ANN-3.** A capability the implementation does not serve is not announced (in particular `grow-disk` while the root disk cannot grow).
+- **ANN-4.** Where the list names several versions of one capability, the implementation serves each of them.
 
 ## Basic functions (BASE)
 
@@ -16,7 +17,7 @@ An implementation conforms to spec version X when it passes every statement for 
 - **BASE-2.** Deleting the Sandbox ends its Pod; a new Sandbox of the same name starts with a fresh disk.
 - **BASE-3.** `operatingMode: Suspended` ends the Pod; `Running` brings a running Pod back.
 - **BASE-4.** `pods/exec` runs a command in the sandbox and returns its output and exit code.
-- **BASE-5.** A `NetworkPolicy` that denies all egress for the Pod stops its outbound connections.
+- **BASE-5.** Removed before release: egress control is only in `egress`.
 - **BASE-6.** With `resources.limits.ephemeral-storage: 10Gi` on the container, the root filesystem the workload sees is 10 GiB (within filesystem overhead).
 - **BASE-7.** A Pod with a volume the implementation documents as refused is refused at admission; one documented as ignored starts, without that mount.
 
@@ -30,7 +31,7 @@ An implementation conforms to spec version X when it passes every statement for 
 - **NAPI-6.** Every error answer is `application/problem+json` with `type`, `title` and `status`, and `status` equals the HTTP status.
 - **NAPI-7.** `PUT file` then `GET file` on the same path returns the same bytes; `owner=1000:1000` leaves the file owned by 1000:1000.
 - **NAPI-8.** `GET file` on a path that names nothing is `404` `file-not-found`; a relative or unclean `path` is `400` `invalid-request`.
-- **NAPI-9.** A `PATCH file` from the file's digest to the expected digest gives `204` and the expected content; the same call again gives `204` and no change; a wrong `baseDigest` gives `409` and no change.
+- **NAPI-9.** A `PATCH file` from the file's digest to the expected digest gives `204` and the expected content; the same call again gives `204` and no change; a wrong `baseDigest` gives `409` `file-conflict` and no change.
 - **NAPI-10.** `DELETE file` gives `204`, and again `204`; on a directory that is not empty it gives `409` `file-not-removable`.
 - **NAPI-11.** `GET files` lists the direct entries sorted by path with absolute paths; `GET files/search` with `**/*.go` returns matching relative paths, sorted.
 - **NAPI-12.** `POST exec` streams NDJSON output lines and ends with one `exit` line carrying the exit code.
