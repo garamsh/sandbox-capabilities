@@ -10,7 +10,7 @@ First version.
 - Basic functions, and v1 of `node-api`, `node-wake`, `suspend-memory`, `snapshot`, `template-restore`, `plugins`, `display`, `grow-disk`, `egress` and `trust-policy`.
 - Annotations, conditions and the finalizer under `sandbox.garam.sh`.
 - CRDs `EgressPolicy`, `EgressRoute`, `SandboxSnapshot` and `TrustPolicy`, `sandbox.garam.sh/v1alpha1`.
-- Workspace node API v1, with problem types `tag:sandbox.garam.sh,2026:node-api/<name>` and the ServiceAccount audience `sandbox-node-api`.
+- Workspace node API v1, with problem types `tag:sandbox.garam.sh,2026:node-api/<name>` the ServiceAccount audience `sandbox-node-api` and the ClusterRole `sandbox-node-api`.
 - Conformance statements.
 
 Candidates for a later version: a machine-readable announcement of which Pod volumes an implementation refuses or ignores (documentation only in v1).

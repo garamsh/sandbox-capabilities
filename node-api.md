@@ -43,6 +43,7 @@ A method or path not in this table is answered `invalid-request` (400).
 - An implementation MUST accept a projected ServiceAccount token from the cluster's own issuer with the audience **`sandbox-node-api`**, sent as `Authorization: Bearer <token>`. It checks the token locally against the issuer's keys (`iss`, `aud`, `exp`, `nbf`, signature by an asymmetric algorithm) and maps it as the API server does: the name `system:serviceaccount:<namespace>:<name>` and the ServiceAccount groups.
 - An implementation MAY also accept other OIDC issuers and TLS client certificates (an X.509 CA or a SPIFFE trust domain). The operator configures those; a caller does not depend on them.
 - A caller sends a bearer token only to an `https` endpoint.
+- An implementation provides a ClusterRole named **`sandbox-node-api`**, bound to nobody. It grants every verb and subresource of `sandboxes` in `agents.x-k8s.io` that the [authorization](#authorization) table lists: `wake`, `pause`, `exec`, `terminal`, `files`, `ports` and `proxy`. A caller's operator binds the caller's own ServiceAccount to it, with a RoleBinding in the Sandboxes' namespace or a ClusterRoleBinding. The role does not aggregate into `edit` or `admin`.
 
 ## Authorization
 
@@ -224,4 +225,4 @@ Within node API v1 an implementation may add an optional field, a call, a proble
 
 ## Known implementations
 
-mvmd's node agent serves all of v1 on port 7443 by default. Its default ServiceAccount audience is `mvmd-node-api` and its realm `mvm-node`; the audience is a setting, so an operator conforms by setting it to `sandbox-node-api`. Its problem types today are `tag:mvmd.garam.sh,2026:node-api/<name>`, and it answers a patch conflict as `sandbox-not-running`; both change to this spec's names in mvmd's dev.11 rename.
+mvmd's node agent serves all of v1 on port 7443 by default. Its default ServiceAccount audience and its chart's ClusterRole are both named `mvmd-node-api` today, and the role is renamed `sandbox-node-api` in mvmd's dev.11 rename. Its realm is `mvm-node`; the audience is a setting, so an operator conforms by setting it to `sandbox-node-api`. Its problem types today are `tag:mvmd.garam.sh,2026:node-api/<name>`, and it answers a patch conflict as `sandbox-not-running`; both change to this spec's names in mvmd's dev.11 rename.

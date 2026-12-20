@@ -122,7 +122,7 @@ Conditions are on the Sandbox's `status.conditions`, standard `metav1.Condition`
 |---|---|---|
 | Read the announcement | `node.k8s.io` | `runtimeclasses`: `get`, `list`, `watch` |
 | Make Sandboxes | `agents.x-k8s.io`, `extensions.agents.x-k8s.io` | the agent-sandbox resources it uses |
-| Node API | `agents.x-k8s.io` | `sandboxes/<subresource>` as [node-api.md](node-api.md#authorization) says |
+| Node API | `agents.x-k8s.io` | `sandboxes/<subresource>` as [node-api.md](node-api.md#authorization) says; bind the ClusterRole `sandbox-node-api` |
 | snapshot | `sandbox.garam.sh` | `sandboxsnapshots`: what it uses |
 | egress | `sandbox.garam.sh` | `egresspolicies`: what it uses; `egressroutes`: `get`, `list`, `watch` only |
 | trust-policy | `sandbox.garam.sh` | `trustpolicies`: `get` to read; writing only where the operator grants it |

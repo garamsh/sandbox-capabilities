@@ -41,6 +41,7 @@ An implementation conforms to spec version X when it passes every statement for 
 - **NAPI-16.** A WebSocket upgrade over HTTP/1.1 through the port proxy is answered `101` and carries frames both ways.
 - **NAPI-17.** While the Pod refers to a Secret, `exec`, file calls and `terminal` are `403` `secret-reference`, and `wake` is not refused for it.
 - **NAPI-18.** With a probe in `sandbox.garam.sh/probes` that passes, `sandbox.garam.sh/GuestReady` becomes `True`; when it fails, `False` with reason `ProbeFailing`.
+- **NAPI-19.** The ClusterRole `sandbox-node-api` exists. A ServiceAccount bound to it by a RoleBinding in the Sandbox's namespace succeeds at `wake`, `pause`, `exec`, `terminal`, the file calls, the port calls and the port proxy on that namespace's Sandboxes, and gets `403` `forbidden` in another namespace.
 
 ## node-wake (WAKE)
 
