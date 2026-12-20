@@ -268,8 +268,11 @@ paths:
         in: path
         required: true
         description: >-
-          The rest of the path, any number of segments, passed to the guest as /{path} with the
-          request's query. Any method; a WebSocket upgrade over HTTP/1.1 is passed on.
+          The rest of the path: zero or more segments, slashes included, passed to the guest as
+          /{path} with the request's query, so ".../proxy/" reaches the guest's "/". OpenAPI path
+          parameters match one segment; x-multi-segment marks that this one matches any number.
+          Any method; a WebSocket upgrade over HTTP/1.1 is passed on.
+        x-multi-segment: true
         schema:
           type: string
     get:
@@ -485,6 +488,7 @@ components:
           type: string
     ExecEvent:
       type: object
+      additionalProperties: false
       properties:
         stream:
           type: string
@@ -528,6 +532,7 @@ components:
           $ref: "#/components/schemas/TerminalSize"
     TerminalInput:
       type: object
+      additionalProperties: false
       properties:
         data:
           type: string
@@ -538,6 +543,7 @@ components:
           type: boolean
     TerminalEvent:
       type: object
+      additionalProperties: false
       properties:
         data:
           type: string

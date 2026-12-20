@@ -148,7 +148,7 @@ Request lines:
 1. Start: `{"command": [...], "env": {...}, "workingDir": "", "user": "", "size": {"rows": 24, "columns": 80}}`. Fields as exec; `size` required, rows and columns 1 to 65535. No `TERM` is set unless `env` gives one.
 2. Then any number of: `{"data": "<base64>"}` (input), `{"resize": {"rows": R, "columns": C}}`, `{"close": true}` (ends the input after `data`; the terminal stays open — to send end of file, write the terminal's EOF character).
 
-Answer lines: `{"data": "<base64>"}` (output), and last `{"exit": {...}}` as exec. A client that ends the call before the exit line ends the command with SIGHUP.
+Answer lines: `{"data": "<base64>"}` (output), and last `{"exit": {...}}` as exec. A caller that ends the call before the exit line ends the command with SIGHUP.
 
 ### file read
 
@@ -185,7 +185,7 @@ Answer lines: `{"data": "<base64>"}` (output), and last `{"exit": {...}}` as exe
 {"entries": [{"path": "/work/a.txt", "kind": "file", "size": 12}]}
 ```
 
-The directory's direct entries, sorted by path. `path` is absolute. `kind` is `file`, `directory`, `symlink` or `other`. `size` is in bytes. A path that is not a directory is `invalid-request`.
+The directory's direct entries, sorted by path. `path` is absolute. `kind` is `file`, `directory`, `symlink` or `other`. `size` is in bytes. A path that names nothing is `file-not-found`; one that is not a directory is `invalid-request`.
 
 ### file search
 
@@ -195,7 +195,7 @@ The directory's direct entries, sorted by path. `path` is absolute. `kind` is `f
 {"matches": ["src/main.go", "src/util/x.go"]}
 ```
 
-The paths under the directory that match, relative to it, sorted. The glob is matched against each relative path with `/` as a separator: `*` and `?` do not cross `/`, `**` does, and `{a,b}` and `[ab]` work. An empty `pattern` or an invalid glob is `invalid-request`.
+The paths under the directory that match, relative to it, sorted. The glob is matched against each relative path with `/` as a separator: `*` and `?` do not cross `/`, `**` does, and `{a,b}` and `[ab]` work. A path that names nothing is `file-not-found`; one that is not a directory, an empty `pattern` or an invalid glob is `invalid-request`.
 
 ### port list
 

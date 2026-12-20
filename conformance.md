@@ -69,6 +69,7 @@ An implementation conforms to spec version X when it passes every statement for 
 - **TMPL-1.** With `sandbox.garam.sh/template-snapshot: "true"`, a later Sandbox of the template starts from the template's snapshot (it does not boot), with its own hostname.
 - **TMPL-2.** Two Sandboxes restored from the same template have different hostnames and machine IDs.
 - **TMPL-3.** Without the annotation every Sandbox boots.
+- **TMPL-4.** With `plugins` also announced, a plugin set listed in `sandbox.garam.sh/prebake` is snapshotted with those plugins applied, and a Sandbox of that set starts from it with the plugins already `Applied`.
 
 ## plugins (PLUG)
 
@@ -94,6 +95,7 @@ An implementation conforms to spec version X when it passes every statement for 
 - **EGR-2.** A Pod with no policy reaches no host through the gateway.
 - **EGR-3.** A request carrying `{sandbox-route:<name>}` to a host of a `Ready` route named by the policy reaches the host with the credential put in; the guest never sees the credential.
 - **EGR-4.** A caller with only `get`, `list`, `watch` on `egressroutes` can read routes and cannot read their Secrets.
+- **EGR-5.** A change to the Sandbox's `sandbox.garam.sh/principal` reaches the gateway, and so the token broker's requests, within 30 seconds.
 
 ## trust-policy (TRUST)
 

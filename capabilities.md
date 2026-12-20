@@ -52,7 +52,7 @@ Egress control is not a basic function. Without the [`egress`](#egress) capabili
 
 ### What an implementation may refuse
 
-An implementation MAY refuse, at the Pod's admission, a Pod that:
+An implementation MAY refuse a Pod, at its admission or when its sandbox is created, that:
 
 - has more than one container;
 - refers to a Secret (a `secretKeyRef` or `envFrom` secret, a `secret` volume, a projected `secret` source);
@@ -61,7 +61,7 @@ An implementation MAY refuse, at the Pod's admission, a Pod that:
 
 For other Pod volumes an implementation MUST either refuse the Pod or ignore the volume, and MUST say in its documentation which it does for each volume type. A caller MUST NOT rely on a Pod volume being mounted in v1.
 
-Known implementations: mvmd refuses secret references, `hostPath` volumes, probes and a second container, and ignores every other volume (PVC, `emptyDir`, `configMap`, projected, CSI). mvmd sizes the root disk by this rule from v0.1.0-dev.10. mvmd refuses a Sandbox create with HTTP 429 when the cluster's Sandbox limit is reached.
+Known implementations: mvmd refuses secret references, `hostPath` volumes, probes and a second container, and ignores every other volume (PVC, `emptyDir`, `configMap`, projected, CSI). mvmd does not size the root disk this way yet; it is planned in mvmd#1289 and lands in the next dev release. mvmd refuses a second container when the sandbox is created, and the rest at admission. mvmd refuses a Sandbox create with HTTP 429 when the cluster's Sandbox limit is reached.
 
 ## v1 capabilities
 
@@ -79,7 +79,7 @@ Each section says what v1 guarantees, what it enables, and what happens when it 
 
 **Without it.** No endpoint annotation appears. The caller has only `pods/exec` and nothing else of the node API.
 
-**Known implementations.** mvmd serves all node API v1 calls. The `restart` call is not served yet; a restart goes through the `plugins` annotations.
+**Known implementations.** mvmd serves all node API v1 calls. The name `restart` under the workspace prefix, and the action `sandbox.restart`, are reserved for a later call; in v1 a restart goes through the `plugins` annotations.
 
 ### node-wake
 
